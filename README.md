@@ -1,45 +1,161 @@
-Overview
-========
+#  ETL Pipeline with Real-Time API Ingestion
 
-Welcome to Astronomer! This project was generated after you ran 'astro dev init' using the Astronomer CLI. This readme describes the contents of the project, as well as how to run Apache Airflow on your local machine.
+An end-to-end ETL (Extract, Transform, Load) pipeline built with **Apache Airflow** on **Astronomer**, designed to ingest real-time data from external APIs and process it using automated, scheduled workflows.
 
-Project Contents
-================
+---
 
-Your Astro project contains the following files and folders:
+##  Project Overview
 
-- dags: This folder contains the Python files for your Airflow DAGs. By default, this directory includes one example DAG:
-    - `example_astronauts`: This DAG shows a simple ETL pipeline example that queries the list of astronauts currently in space from the Open Notify API and prints a statement for each astronaut. The DAG uses the TaskFlow API to define tasks in Python, and dynamic task mapping to dynamically print a statement for each astronaut. For more on how this DAG works, see our [Getting started tutorial](https://www.astronomer.io/docs/learn/get-started-with-airflow).
-- Dockerfile: This file contains a versioned Astro Runtime Docker image that provides a differentiated Airflow experience. If you want to execute other commands or overrides at runtime, specify them here.
-- include: This folder contains any additional files that you want to include as part of your project. It is empty by default.
-- packages.txt: Install OS-level packages needed for your project by adding them to this file. It is empty by default.
-- requirements.txt: Install Python packages needed for your project by adding them to this file. It is empty by default.
-- plugins: Add custom or community plugins for your project to this file. It is empty by default.
-- airflow_settings.yaml: Use this local-only file to specify Airflow Connections, Variables, and Pools instead of entering them in the Airflow UI as you develop DAGs in this project.
+This project demonstrates a production-style ETL pipeline that:
+- **Extracts** real-time data from a public REST API (Open Notify API)
+- **Transforms** the data using Python-based Airflow tasks
+- **Loads** and displays the processed results using dynamic task mapping
 
-Deploy Your Project Locally
-===========================
+The pipeline tracks astronauts currently in space and processes each record dynamically using Apache Airflow's **TaskFlow API**.
 
-Start Airflow on your local machine by running 'astro dev start'.
+---
 
-This command will spin up five Docker containers on your machine, each for a different Airflow component:
+##  Tech Stack
 
-- Postgres: Airflow's Metadata Database
-- Scheduler: The Airflow component responsible for monitoring and triggering tasks
-- DAG Processor: The Airflow component responsible for parsing DAGs
-- API Server: The Airflow component responsible for serving the Airflow UI and API
-- Triggerer: The Airflow component responsible for triggering deferred tasks
+| Tool | Purpose |
+|---|---|
+| **Apache Airflow** | Workflow orchestration and task scheduling |
+| **Astronomer CLI** | Local Airflow development and deployment |
+| **Python** | ETL logic and DAG definitions |
+| **Docker** | Containerized Airflow environment |
+| **Open Notify API** | Real-time data source (astronauts in space) |
+| **PostgreSQL** | Airflow metadata database |
 
-When all five containers are ready the command will open the browser to the Airflow UI at http://localhost:8080/. You should also be able to access your Postgres Database at 'localhost:5432/postgres' with username 'postgres' and password 'postgres'.
+---
 
-Note: If you already have either of the above ports allocated, you can either [stop your existing Docker containers or change the port](https://www.astronomer.io/docs/astro/cli/troubleshoot-locally#ports-are-not-available-for-my-local-airflow-webserver).
+##  Project Structure
 
-Deploy Your Project to Astronomer
-=================================
+```
+ETL-Pipeline-with-Real-Time-API-Ingestion/
+│
+├── dags/                  # Airflow DAG definitions (Python files)
+├── tests/dags/            # DAG integrity tests
+├── .astro/                # Astronomer configuration files
+├── Dockerfile             # Astro Runtime Docker image
+├── requirements.txt       # Python dependencies
+├── packages.txt           # OS-level dependencies
+├── .dockerignore          # Docker ignore rules
+└── .gitignore             # Git ignore rules
+```
 
-If you have an Astronomer account, pushing code to a Deployment on Astronomer is simple. For deploying instructions, refer to Astronomer documentation: https://www.astronomer.io/docs/astro/deploy-code/
+---
 
-Contact
-=======
+##  How It Works
 
-The Astronomer CLI is maintained with love by the Astronomer team. To report a bug or suggest a change, reach out to our support.
+```
+[Open Notify API] 
+        ↓
+  Extract: Fetch list of astronauts currently in space
+        ↓
+  Transform: Process each astronaut record dynamically
+        ↓
+  Load: Output results for each astronaut (dynamic task mapping)
+```
+
+The DAG uses **dynamic task mapping** to automatically scale tasks based on the number of astronauts returned by the API — no hardcoding required!
+
+---
+
+##  Getting Started
+
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop) installed and running
+- [Astronomer CLI](https://www.astronomer.io/docs/astro/cli/install-cli) installed
+
+### Installation
+
+```bash
+# 1. Clone the repository
+git clone https://github.com/ShirishS02/ETL-Pipeline-with-Real-Time-API-Ingestion.git
+
+# 2. Navigate to the project folder
+cd ETL-Pipeline-with-Real-Time-API-Ingestion
+
+# 3. Start Airflow locally
+astro dev start
+```
+
+### Access the Airflow UI
+
+Once all containers are running, open your browser and go to:
+
+```
+http://localhost:8080
+```
+
+> Default credentials: **Username:** `admin` | **Password:** `admin`
+
+---
+
+##  Docker Services
+
+When you run `astro dev start`, the following containers spin up:
+
+| Container | Role |
+|---|---|
+| **Postgres** | Airflow metadata database |
+| **Scheduler** | Monitors and triggers tasks |
+| **DAG Processor** | Parses DAG files |
+| **API Server** | Serves the Airflow UI and API |
+| **Triggerer** | Handles deferred tasks |
+
+---
+
+##  DAG Details
+
+| Property | Value |
+|---|---|
+| **DAG Name** | `etl_astronauts_pipeline` |
+| **Data Source** | Open Notify API |
+| **Schedule** | Configurable (daily/hourly) |
+| **Task Pattern** | TaskFlow API with dynamic task mapping |
+| **Language** | Python |
+
+---
+
+##  API Used
+
+**Open Notify API** — `http://api.open-notify.org/astros.json`
+
+Returns real-time data about astronauts currently aboard the International Space Station (ISS) and other spacecraft.
+
+Sample Response:
+```json
+{
+  "people": [
+    {"name": "Astronaut Name", "craft": "ISS"},
+    ...
+  ],
+  "number": 7,
+  "message": "success"
+}
+```
+
+---
+
+##  Key Concepts Demonstrated
+
+- ✅ Real-time API data ingestion
+- ✅ Apache Airflow DAG creation using **TaskFlow API**
+- ✅ **Dynamic task mapping** for scalable pipelines
+- ✅ Containerized workflow using **Docker**
+- ✅ Local development with **Astronomer CLI**
+- ✅ Automated scheduling and monitoring via Airflow UI
+
+---
+
+##  Author
+
+**Shirish S.**
+- GitHub: [@ShirishS02](https://github.com/ShirishS02)
+
+---
+
+##  License
+
+This project is open source and available under the [MIT License](LICENSE).
